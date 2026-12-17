@@ -26,7 +26,7 @@
             </ul>
 
             <div class="tab-content contenido-tabs">
-                <!-- PROXIMAS (con boton Cancelar) -->
+                <!-- PROXIMAS (con boton PDF y Cancelar) -->
                 <div class="tab-pane fade show active" id="tab-proximas">
                     <p th:if="${#lists.isEmpty(proximas)}" class="text-muted">[[#{reserva.tab.vacia}]]</p>
                     <div class="table-responsive" th:unless="${#lists.isEmpty(proximas)}">
@@ -46,6 +46,8 @@
                                 <td><span class="badge-taller" th:classappend="'estado-' + ${#strings.toLowerCase(r.estado)}"
                                           th:text="#{${'reserva.estado.' + #strings.toLowerCase(r.estado)}}"></span></td>
                                 <td class="text-end">
+                                    <a class="btn btn-contorno btn-sm me-1"
+                                       th:href="@{/reserva/{id}/comprobante(id=${r.idReserva})}">PDF</a>
                                     <button class="btn btn-peligro-taller btn-sm" data-bs-toggle="modal"
                                             th:attr="data-bs-target='#modalCancelar' + ${r.idReserva}">[[#{reserva.cancelar}]]</button>
                                     <!-- Modal de confirmacion previa -->
@@ -79,6 +81,10 @@
                             <td th:text="${#temporals.format(r.taller.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
                             <td><span class="badge-taller" th:classappend="'estado-' + ${#strings.toLowerCase(r.estado)}"
                                       th:text="#{${'reserva.estado.' + #strings.toLowerCase(r.estado)}}"></span></td>
+                            <td class="text-end">
+                                <a class="btn btn-contorno btn-sm"
+                                   th:href="@{/reserva/{id}/comprobante(id=${r.idReserva})}">PDF</a>
+                            </td>
                         </tr></tbody>
                     </table>
                 </div>

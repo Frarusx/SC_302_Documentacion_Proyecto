@@ -4,6 +4,7 @@ import com.tallerarte.domain.Categoria;
 import com.tallerarte.domain.Taller;
 import com.tallerarte.domain.Usuario;
 import com.tallerarte.service.CategoriaService;
+import com.tallerarte.service.ResenaService;
 import com.tallerarte.service.TallerService;
 import com.tallerarte.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -25,6 +26,7 @@ public class TallerController {
     private final TallerService tallerService;
     private final CategoriaService categoriaService;
     private final UsuarioService usuarioService;
+    private final ResenaService resenaService;
 
     // ---------- Catalogo publico (lo ve el Cliente) ----------
 
@@ -44,6 +46,9 @@ public class TallerController {
             return "redirect:/taller/catalogo";
         }
         model.addAttribute("taller", taller);
+        model.addAttribute("resenas", resenaService.getResenasPorTaller(id));
+        model.addAttribute("promedioResenas", resenaService.getPromedioTaller(id));
+
         return "taller/detalle";
     }
 
@@ -85,7 +90,6 @@ public class TallerController {
                           @RequestParam(required = false) Integer idCategoria,
                           Model model, RedirectAttributes ra) {
 
-        // La categoria llega como id desde el select
         Categoria categoria = (idCategoria == null) ? null : categoriaService.getCategoria(idCategoria);
         if (categoria == null) {
             result.rejectValue("categoria", "taller.seleccione");
@@ -98,7 +102,6 @@ public class TallerController {
         }
 
         if (taller.getIdTaller() != null) {
-            // Edicion: solo el instructor dueno puede cambiarlo
             Taller existente = tallerService.getTaller(taller.getIdTaller());
             if (!esDelInstructor(existente)) {
                 ra.addFlashAttribute("error", "taller.error.noexiste");
@@ -130,7 +133,6 @@ public class TallerController {
             tallerService.delete(id);
             ra.addFlashAttribute("exito", "taller.mensaje.eliminado");
         } catch (DataIntegrityViolationException e) {
-            // Tiene reservas asociadas: no se puede borrar, se puede desactivar
             ra.addFlashAttribute("error", "taller.error.conreservas");
         }
         return "redirect:/taller/mis-talleres";
@@ -138,7 +140,6 @@ public class TallerController {
 
     // ---------- Apoyo ----------
 
-    // Devuelve el instructor que inicio sesion (el nombre de usuario es el correo)
     private Usuario instructorActual() {
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
         if (autenticacion == null || !autenticacion.isAuthenticated()) {
@@ -147,7 +148,6 @@ public class TallerController {
         return usuarioService.getUsuarioPorCorreo(autenticacion.getName());
     }
 
-    // Verifica que el taller exista y pertenezca al instructor actual
     private boolean esDelInstructor(Taller taller) {
         Usuario instructor = instructorActual();
         return taller != null && instructor != null

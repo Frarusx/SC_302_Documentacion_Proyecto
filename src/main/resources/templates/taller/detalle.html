@@ -36,6 +36,28 @@
                 </div>
             </div>
         </div>
+
+        <!-- Resenas del taller -->
+        <div class="card shadow-sm tarjeta-taller mt-4" th:if="${resenas != null}">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h5 mb-0">[[#{resena.titulo}]]</h3>
+                    <span class="badge bg-warning text-dark" th:if="${promedioResenas != null}"
+                          th:text="|${#numbers.formatDecimal(promedioResenas, 1, 1)} ★|">5.0 ★</span>
+                </div>
+
+                <p class="text-muted mb-0" th:if="${#lists.isEmpty(resenas)}">[[#{taller.catalogo.vacio}]]</p>
+
+                <div class="border-top pt-3 mt-3" th:each="rev : ${resenas}">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong th:text="|${rev.calificacion} ★|">5 ★</strong>
+                        <small class="text-muted" th:text="${#temporals.format(rev.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></small>
+                    </div>
+                    <p class="mb-0" th:if="${rev.comentario != null and !#strings.isEmpty(rev.comentario)}"
+                       th:text="${rev.comentario}"></p>
+                </div>
+            </div>
+        </div>
     </main>
     <footer th:replace="~{general/fragmentos :: pie}"></footer>
     <th:block th:replace="~{general/fragmentos :: scripts}"></th:block>

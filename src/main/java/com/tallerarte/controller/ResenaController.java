@@ -27,7 +27,11 @@ public class ResenaController {
             resenaService.guardarResena(idReserva, auth.getName(), calificacion, comentario);
             flash.addFlashAttribute("exito", "resena.guardada");
         } catch (IllegalArgumentException | IllegalStateException e) {
-            flash.addFlashAttribute("error", e.getMessage());
+            String mensaje = e.getMessage();
+            if (mensaje == null || !mensaje.startsWith("resena.error.")) {
+                mensaje = "resena.error.noEncontrada";
+            }
+            flash.addFlashAttribute("error", mensaje);
         }
         return "redirect:/reserva/mis-reservas";
     }

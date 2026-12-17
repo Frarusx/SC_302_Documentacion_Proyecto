@@ -40,14 +40,14 @@
                             <tr th:each="r : ${proximas}">
                                 <td th:text="'#' + ${r.idReserva}"></td>
                                 <td th:text="${r.taller.nombre}"></td>
-                                <td th:text="${#temporals.format(r.taller.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td th:text="${#temporals.format(r.taller.fechaHora, #messages.msg('formato.fecha'))}"></td>
                                 <td th:text="${r.taller.lugar}"></td>
-                                <td th:text="'₡' + ${#numbers.formatDecimal(r.taller.precio, 1, 'COMMA', 2, 'POINT')}"></td>
+                                <td th:text="#{formato.precio(${#numbers.formatDecimal(r.taller.precio, 1, 'DEFAULT', 2, 'DEFAULT')})}"></td>
                                 <td><span class="badge-taller" th:classappend="'estado-' + ${#strings.toLowerCase(r.estado)}"
                                           th:text="#{${'reserva.estado.' + #strings.toLowerCase(r.estado)}}"></span></td>
                                 <td class="text-end">
                                     <a class="btn btn-contorno btn-sm me-1"
-                                       th:href="@{/reserva/{id}/comprobante(id=${r.idReserva})}">PDF</a>
+                                       th:href="@{/reserva/{id}/comprobante(id=${r.idReserva})}" th:title="#{reserva.comprobante}"><i class="fa-solid fa-file-pdf"></i> PDF</a>
                                     <button class="btn btn-peligro-taller btn-sm" data-bs-toggle="modal"
                                             th:attr="data-bs-target='#modalCancelar' + ${r.idReserva}">[[#{reserva.cancelar}]]</button>
                                     <!-- Modal de confirmacion previa -->
@@ -76,14 +76,59 @@
                 <div class="tab-pane fade" id="tab-asistidas">
                     <p th:if="${#lists.isEmpty(asistidas)}" class="text-muted">[[#{reserva.tab.vacia}]]</p>
                     <table class="table tabla-taller align-middle" th:unless="${#lists.isEmpty(asistidas)}">
+                        <thead><tr>
+                            <th>[[#{reserva.numero}]]</th><th>[[#{reserva.taller}]]</th>
+                            <th>[[#{taller.fecha}]]</th><th>[[#{reserva.estado}]]</th><th></th>
+                        </tr></thead>
                         <tbody><tr th:each="r : ${asistidas}">
                             <td th:text="'#' + ${r.idReserva}"></td><td th:text="${r.taller.nombre}"></td>
-                            <td th:text="${#temporals.format(r.taller.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td th:text="${#temporals.format(r.taller.fechaHora, #messages.msg('formato.fecha'))}"></td>
                             <td><span class="badge-taller" th:classappend="'estado-' + ${#strings.toLowerCase(r.estado)}"
                                       th:text="#{${'reserva.estado.' + #strings.toLowerCase(r.estado)}}"></span></td>
                             <td class="text-end">
-                                <a class="btn btn-contorno btn-sm"
-                                   th:href="@{/reserva/{id}/comprobante(id=${r.idReserva})}">PDF</a>
+                                <a class="btn btn-contorno btn-sm me-1"
+                                   th:href="@{/reserva/{id}/comprobante(id=${r.idReserva})}" th:title="#{reserva.comprobante}"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+                                <button type="button" class="btn btn-taller btn-sm" data-bs-toggle="modal"
+                                        th:attr="data-bs-target='#modalResena' + ${r.idReserva}">
+                                    <i class="fa-solid fa-star"></i> [[#{resena.boton}]]
+                                </button>
+
+                                <!-- Modal de resena -->
+                                <div class="modal fade text-start" th:id="'modalResena' + ${r.idReserva}" tabindex="-1">
+                                    <div class="modal-dialog"><div class="modal-content tarjeta-taller">
+                                        <form th:action="@{/resena/guardar}" method="post">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">[[#{resena.titulo}]]</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p class="fw-bold mb-3" th:text="${r.taller.nombre}"></p>
+                                                <input type="hidden" name="idReserva" th:value="${r.idReserva}"/>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">[[#{resena.calificacion}]]</label>
+                                                    <select name="calificacion" class="form-select campo-taller" required>
+                                                        <option value="5">5 ★</option>
+                                                        <option value="4">4 ★</option>
+                                                        <option value="3">3 ★</option>
+                                                        <option value="2">2 ★</option>
+                                                        <option value="1">1 ★</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="mb-0">
+                                                    <label class="form-label fw-semibold">[[#{resena.comentario}]]</label>
+                                                    <textarea name="comentario" rows="3" maxlength="400"
+                                                              class="form-control campo-taller"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-contorno" data-bs-dismiss="modal">[[#{resena.cerrar}]]</button>
+                                                <button type="submit" class="btn btn-taller">[[#{resena.enviar}]]</button>
+                                            </div>
+                                        </form>
+                                    </div></div>
+                                </div>
                             </td>
                         </tr></tbody>
                     </table>
@@ -93,9 +138,13 @@
                 <div class="tab-pane fade" id="tab-canceladas">
                     <p th:if="${#lists.isEmpty(canceladas)}" class="text-muted">[[#{reserva.tab.vacia}]]</p>
                     <table class="table tabla-taller align-middle" th:unless="${#lists.isEmpty(canceladas)}">
+                        <thead><tr>
+                            <th>[[#{reserva.numero}]]</th><th>[[#{reserva.taller}]]</th>
+                            <th>[[#{taller.fecha}]]</th><th>[[#{reserva.estado}]]</th>
+                        </tr></thead>
                         <tbody><tr th:each="r : ${canceladas}">
                             <td th:text="'#' + ${r.idReserva}"></td><td th:text="${r.taller.nombre}"></td>
-                            <td th:text="${#temporals.format(r.taller.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td th:text="${#temporals.format(r.taller.fechaHora, #messages.msg('formato.fecha'))}"></td>
                             <td><span class="badge-taller" th:classappend="'estado-' + ${#strings.toLowerCase(r.estado)}"
                                       th:text="#{${'reserva.estado.' + #strings.toLowerCase(r.estado)}}"></span></td>
                         </tr></tbody>

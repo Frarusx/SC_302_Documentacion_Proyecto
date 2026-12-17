@@ -13,6 +13,12 @@ public interface ReservaRepository extends JpaRepository<Reserva, Integer> {
 
     List<Reserva> findByUsuarioIdUsuarioOrderByFechaReservaDesc(Integer idUsuario);
 
+    // Paneles: cantidad de reservas por estado
+    long countByEstado(String estado);
+
+    // Panel del instructor: reservas confirmadas de sus talleres
+    long countByTallerInstructorIdUsuarioAndEstado(Integer idInstructor, String estado);
+
     // Filtros de la vista del administrador (cualquier parametro puede venir null)
     @Query("""
            SELECT r FROM Reserva r

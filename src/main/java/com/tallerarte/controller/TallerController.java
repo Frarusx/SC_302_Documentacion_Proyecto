@@ -88,7 +88,7 @@ public class TallerController {
         // La categoria llega como id desde el select
         Categoria categoria = (idCategoria == null) ? null : categoriaService.getCategoria(idCategoria);
         if (categoria == null) {
-            result.rejectValue("categoria", "NotNull", "Seleccione una categoría");
+            result.rejectValue("categoria", "taller.seleccione");
         }
         taller.setCategoria(categoria);
 
@@ -146,7 +146,6 @@ public class TallerController {
         }
         return usuarioService.getUsuarioPorCorreo(autenticacion.getName());
     }
-    
 
     // Verifica que el taller exista y pertenezca al instructor actual
     private boolean esDelInstructor(Taller taller) {

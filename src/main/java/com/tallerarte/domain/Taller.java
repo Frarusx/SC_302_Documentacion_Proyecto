@@ -66,7 +66,7 @@ public class Taller implements Serializable {
     @ManyToOne
     @JoinColumn(name = "id_instructor", nullable = false)
     private Usuario instructor;
-    
+
     @ManyToOne
     @JoinColumn(name = "id_sede")
     private Sede sede;

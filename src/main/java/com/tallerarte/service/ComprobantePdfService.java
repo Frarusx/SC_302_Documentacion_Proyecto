@@ -18,12 +18,23 @@ import java.io.ByteArrayOutputStream;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class ComprobantePdfService {
 
-    public byte[] generarComprobanteReserva(Reserva reserva) {
+    // Textos del PDF salen de los .properties para que respeten el idioma elegido
+    private final MessageSource messageSource;
+
+    private String m(String clave, Locale locale, Object... args) {
+        return messageSource.getMessage(clave, args, locale);
+    }
+
+    public byte[] generarComprobanteReserva(Reserva reserva, Locale locale) {
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern(m("formato.fecha", locale));
         ByteArrayOutputStream salida = new ByteArrayOutputStream();
         Document documento = new Document(PageSize.A4, 36, 36, 36, 36);
 
@@ -50,15 +61,16 @@ public class ComprobantePdfService {
             PdfPCell celdaIzq = new PdfPCell();
             celdaIzq.setBorder(Rectangle.NO_BORDER);
             celdaIzq.addElement(new Paragraph("TallerArte", fuenteMarca));
-            celdaIzq.addElement(new Paragraph("Comprobante oficial de reserva", fuenteSubtitulo));
+            celdaIzq.addElement(new Paragraph(m("pdf.subtitulo", locale), fuenteSubtitulo));
             tablaEncabezado.addCell(celdaIzq);
 
             PdfPCell celdaDer = new PdfPCell();
             celdaDer.setBorder(Rectangle.NO_BORDER);
             celdaDer.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            Paragraph pNum = new Paragraph("Reserva #" + reserva.getIdReserva(), fuenteSeccion);
+            Paragraph pNum = new Paragraph(m("pdf.reserva", locale, reserva.getIdReserva()), fuenteSeccion);
             pNum.setAlignment(Element.ALIGN_RIGHT);
-            Paragraph pEst = new Paragraph("Estado: " + reserva.getEstado(), fuenteValor);
+            Paragraph pEst = new Paragraph(m("reserva.estado", locale) + ": "
+                    + m("reserva.estado." + reserva.getEstado().toLowerCase(), locale), fuenteValor);
             pEst.setAlignment(Element.ALIGN_RIGHT);
             celdaDer.addElement(pNum);
             celdaDer.addElement(pEst);
@@ -68,39 +80,37 @@ public class ComprobantePdfService {
             documento.add(tablaEncabezado);
 
             // Seccion 1: Datos de la reserva y cliente
-            PdfPTable tablaReserva = crearTablaSeccion("Datos de la reserva y cliente", colorEncabezado, colorBorde, fuenteSeccion);
+            PdfPTable tablaReserva = crearTablaSeccion(m("pdf.seccion.reserva", locale), colorEncabezado, colorBorde, fuenteSeccion);
 
             if (reserva.getFechaReserva() != null) {
-                DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-                agregarFila(tablaReserva, "Fecha de reserva", reserva.getFechaReserva().format(formatoFecha), fuenteEtiqueta, fuenteValor, colorBorde);
+                agregarFila(tablaReserva, m("pdf.fecha.reserva", locale), reserva.getFechaReserva().format(formato), fuenteEtiqueta, fuenteValor, colorBorde);
             }
             if (reserva.getUsuario() != null) {
-                agregarFila(tablaReserva, "Cliente", reserva.getUsuario().getNombre(), fuenteEtiqueta, fuenteValor, colorBorde);
-                agregarFila(tablaReserva, "Correo", reserva.getUsuario().getCorreo(), fuenteEtiqueta, fuenteValor, colorBorde);
+                agregarFila(tablaReserva, m("admin.reservas.cliente", locale), reserva.getUsuario().getNombre(), fuenteEtiqueta, fuenteValor, colorBorde);
+                agregarFila(tablaReserva, m("registro.correo", locale), reserva.getUsuario().getCorreo(), fuenteEtiqueta, fuenteValor, colorBorde);
             }
 
             tablaReserva.setSpacingAfter(14f);
             documento.add(tablaReserva);
 
             // Seccion 2: Detalles del taller
-            PdfPTable tablaTaller = crearTablaSeccion("Detalles del taller", colorEncabezado, colorBorde, fuenteSeccion);
+            PdfPTable tablaTaller = crearTablaSeccion(m("pdf.seccion.taller", locale), colorEncabezado, colorBorde, fuenteSeccion);
 
             if (reserva.getTaller() != null) {
-                agregarFila(tablaTaller, "Taller", reserva.getTaller().getNombre(), fuenteEtiqueta, fuenteValor, colorBorde);
+                agregarFila(tablaTaller, m("reserva.taller", locale), reserva.getTaller().getNombre(), fuenteEtiqueta, fuenteValor, colorBorde);
 
                 if (reserva.getTaller().getFechaHora() != null) {
-                    DateTimeFormatter formatoTaller = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-                    agregarFila(tablaTaller, "Fecha y hora", reserva.getTaller().getFechaHora().format(formatoTaller), fuenteEtiqueta, fuenteValor, colorBorde);
+                    agregarFila(tablaTaller, m("taller.fecha", locale), reserva.getTaller().getFechaHora().format(formato), fuenteEtiqueta, fuenteValor, colorBorde);
                 }
                 if (reserva.getTaller().getLugar() != null) {
-                    agregarFila(tablaTaller, "Lugar", reserva.getTaller().getLugar(), fuenteEtiqueta, fuenteValor, colorBorde);
+                    agregarFila(tablaTaller, m("taller.lugar", locale), reserva.getTaller().getLugar(), fuenteEtiqueta, fuenteValor, colorBorde);
                 }
                 if (reserva.getTaller().getPrecio() != null) {
-                    NumberFormat formatoColones = NumberFormat.getNumberInstance(Locale.US);
-                    formatoColones.setMinimumFractionDigits(2);
-                    formatoColones.setMaximumFractionDigits(2);
-                    String precioFormateado = "₡" + formatoColones.format(reserva.getTaller().getPrecio());
-                    agregarFila(tablaTaller, "Precio", precioFormateado, fuenteEtiqueta, fuenteValor, colorBorde);
+                    NumberFormat formatoNumero = NumberFormat.getNumberInstance(locale);
+                    formatoNumero.setMinimumFractionDigits(2);
+                    formatoNumero.setMaximumFractionDigits(2);
+                    String precioFormateado = m("formato.precio", locale, formatoNumero.format(reserva.getTaller().getPrecio()));
+                    agregarFila(tablaTaller, m("taller.precio", locale), precioFormateado, fuenteEtiqueta, fuenteValor, colorBorde);
                 }
             }
 
@@ -108,7 +118,7 @@ public class ComprobantePdfService {
             documento.add(tablaTaller);
 
             // Pie de comprobante
-            Paragraph pie = new Paragraph("Presente este comprobante el dia del taller. Generado por TallerArte.", fuentePie);
+            Paragraph pie = new Paragraph(m("pdf.pie", locale), fuentePie);
             pie.setAlignment(Element.ALIGN_CENTER);
             documento.add(pie);
 

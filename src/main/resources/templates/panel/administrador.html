@@ -1,13 +1,224 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://thymeleaf.org"
+      xmlns:sec="http://thymeleaf.org">
 <head th:replace="~{general/fragmentos :: cabecera(#{panel.admin.titulo})}"></head>
-<body>
+<body class="bg-light">
     <header th:replace="~{general/fragmentos :: menu}"></header>
-    <main class="container py-5">
-        <h1 class="fw-bold">[[#{panel.hola}]], <span sec:authentication="principal.nombreCompleto">Usuario</span></h1>
-        <p class="text-secondary">[[#{panel.admin.titulo}]] · [[#{panel.construccion}]]</p>
-    </main>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Barra lateral izquierda (Sidebar) -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-white border-end min-vh-100 py-4 px-3 d-flex flex-column justify-content-between">
+                <div>
+                    <p class="text-uppercase text-muted fw-bold small px-2 mb-2" style="font-size: 0.72rem;">Administración</p>
+                    <ul class="nav flex-column gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link rounded bg-primary bg-opacity-10 text-primary fw-semibold" th:href="@{/admin/panel}">
+                                <i class="fa-solid fa-table-columns me-2"></i> Panel
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-secondary" th:href="@{/taller/catalogo}">
+                                <i class="fa-solid fa-palette me-2"></i> Talleres
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-secondary" th:href="@{/categoria/listado}">
+                                <i class="fa-solid fa-tags me-2"></i> Categorías
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-secondary" th:href="@{/admin/reservas}">
+                                <i class="fa-regular fa-calendar me-2"></i> Reservas
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="pt-4 border-top mt-4">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="btn btn-link text-decoration-none text-secondary p-0">
+                            <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Cerrar sesión
+                        </button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Contenido Principal -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-5 py-4" style="background-color: #fbf9f5;">
+                
+                <!-- Encabezado -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                    <div>
+                        <h2 class="fw-bold mb-1">Un vistazo a TallerArte</h2>
+                        <p class="text-muted small mb-0">
+                            [[#{panel.hola}]], <span sec:authentication="principal.nombreCompleto">Administrador</span> · Resumen general del sistema
+                        </p>
+                    </div>
+                    <a th:href="@{/admin/reservas}" class="btn btn-primary px-4">Ver reservas</a>
+                </div>
+
+                <!-- 4 Tarjetas KPI con tus variables actuales -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border rounded-3 shadow-sm h-100">
+                            <div class="card-body">
+                                <span class="text-muted small">Reservas activas</span>
+                                <h3 class="fw-bold my-1" th:text="${reservasConfirmadas + reservasAsistidas}">0</h3>
+                                <small class="text-muted" th:text="|${reservasConfirmadas} confirmadas · ${reservasAsistidas} asistidas|">0 confirmadas</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border rounded-3 shadow-sm h-100">
+                            <div class="card-body">
+                                <span class="text-muted small">Talleres activos</span>
+                                <h3 class="fw-bold my-1" th:text="${talleresActivos}">0</h3>
+                                <small class="text-muted" th:text="|De ${totalTalleres} talleres totales|">De 0 totales</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border rounded-3 shadow-sm h-100">
+                            <div class="card-body">
+                                <span class="text-muted small">Categorías</span>
+                                <h3 class="fw-bold my-1" th:text="${totalCategorias}">0</h3>
+                                <small class="text-muted">Categorías creativas</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border rounded-3 shadow-sm h-100">
+                            <div class="card-body">
+                                <span class="text-muted small">Usuarios</span>
+                                <h3 class="fw-bold my-1" th:text="${totalUsuarios}">0</h3>
+                                <small class="text-muted">Registrados en plataforma</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Estado de Reservas + Accesos Rápidos -->
+                <div class="row g-3 mb-4">
+                    <!-- Gráfico de Barras usando tus 3 estados de reserva -->
+                    <div class="col-lg-8">
+                        <div class="card border rounded-3 shadow-sm h-100">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold mb-0">Distribución de reservas por estado</h6>
+                                    <span class="text-muted small" th:text="|Total: ${reservasConfirmadas + reservasAsistidas + reservasCanceladas}|">Total: 0</span>
+                                </div>
+
+                                <!-- Barras proporcionales calculadas en Thymeleaf -->
+                                <div class="d-flex align-items-end justify-content-around text-center pt-4 pb-2 border-bottom" style="height: 190px;"
+                                     th:with="totalRes=${reservasConfirmadas + reservasAsistidas + reservasCanceladas},
+                                              maxH=130">
+                                    
+                                    <!-- Barra Confirmadas -->
+                                    <div class="d-flex flex-column align-items-center" style="width: 75px;">
+                                        <small class="fw-semibold mb-1" th:text="${reservasConfirmadas}">0</small>
+                                        <div class="bg-primary bg-opacity-75 rounded-top w-100"
+                                             th:style="|height: ${totalRes > 0 ? (reservasConfirmadas * maxH / totalRes) + 10 : 10}px;|"></div>
+                                    </div>
+
+                                    <!-- Barra Asistidas -->
+                                    <div class="d-flex flex-column align-items-center" style="width: 75px;">
+                                        <small class="fw-semibold mb-1" th:text="${reservasAsistidas}">0</small>
+                                        <div class="bg-success bg-opacity-75 rounded-top w-100"
+                                             th:style="|height: ${totalRes > 0 ? (reservasAsistidas * maxH / totalRes) + 10 : 10}px;|"></div>
+                                    </div>
+
+                                    <!-- Barra Canceladas -->
+                                    <div class="d-flex flex-column align-items-center" style="width: 75px;">
+                                        <small class="fw-semibold mb-1" th:text="${reservasCanceladas}">0</small>
+                                        <div class="bg-danger bg-opacity-75 rounded-top w-100"
+                                             th:style="|height: ${totalRes > 0 ? (reservasCanceladas * maxH / totalRes) + 10 : 10}px;|"></div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-around text-center text-muted small pt-2">
+                                    <span style="width: 75px;">Confirmadas</span>
+                                    <span style="width: 75px;">Asistidas</span>
+                                    <span style="width: 75px;">Canceladas</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+<!-- Accesos Rápidos -->
+                    <div class="col-lg-4">
+                        <div class="card border rounded-3 shadow-sm h-100">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <h6 class="fw-bold mb-3">Accesos rápidos</h6>
+                                    <div class="d-grid gap-2">
+                                        <a th:href="@{/categoria/listado}" class="btn btn-primary">
+                                            <i class="fa-solid fa-tags me-1"></i> Gestionar categorías
+                                        </a>
+                                        <a th:href="@{/admin/reservas}" class="btn btn-outline-secondary">
+                                            <i class="fa-solid fa-calendar-check me-1"></i> Administrar reservas
+                                        </a>
+                                        <a th:href="@{/taller/catalogo}" class="btn btn-outline-secondary">
+                                            <i class="fa-solid fa-palette me-1"></i> Ver catálogo de talleres
+                                        </a>
+                                    </div>
+                                </div>
+                                <small class="text-muted mt-3">Todo listo para gestionar TallerArte.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla inferior: Resumen de actividad -->
+                <h5 class="fw-bold mb-3">Resumen de actividad</h5>
+                <div class="card border rounded-3 shadow-sm overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light text-muted small">
+                                <tr>
+                                    <th class="ps-3">Métrica</th>
+                                    <th>Detalle</th>
+                                    <th>Cantidad</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ps-3 fw-semibold">Talleres publicados</td>
+                                    <td class="text-muted">Talleres visibles en el catálogo frente al total registrado</td>
+                                    <td class="fw-bold" th:text="|${talleresActivos} / ${totalTalleres}|">0 / 0</td>
+                                    <td><span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Activos</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-3 fw-semibold">Reservas confirmadas</td>
+                                    <td class="text-muted">Cupos reservados pendientes de asistencia</td>
+                                    <td class="fw-bold" th:text="${reservasConfirmadas}">0</td>
+                                    <td><span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">Confirmada</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-3 fw-semibold">Reservas asistidas</td>
+                                    <td class="text-muted">Participaciones completadas en talleres</td>
+                                    <td class="fw-bold" th:text="${reservasAsistidas}">0</td>
+                                    <td><span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Asistida</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-3 fw-semibold">Reservas canceladas</td>
+                                    <td class="text-muted">Reservas dadas de baja por usuarios o administración</td>
+                                    <td class="fw-bold" th:text="${reservasCanceladas}">0</td>
+                                    <td><span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">Cancelada</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
     <footer th:replace="~{general/fragmentos :: pie}"></footer>
     <th:block th:replace="~{general/fragmentos :: scripts}"></th:block>
 </body>

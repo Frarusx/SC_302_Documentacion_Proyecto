@@ -50,7 +50,7 @@ public class CategoriaController {
         }
         // Nombre repetido (solo al crear)
         if (categoria.getIdCategoria() == null && categoriaService.existeNombre(categoria.getNombre())) {
-            result.rejectValue("nombre", "Duplicado", "Ya existe una categoría con ese nombre");
+            result.rejectValue("nombre", "categoria.error.duplicada");
             return "categoria/form";
         }
         categoriaService.save(categoria);

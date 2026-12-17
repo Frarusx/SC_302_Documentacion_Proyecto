@@ -246,3 +246,29 @@ main {
     border-top: 0;
     padding: 1rem;
 }
+/* Secciones del inicio autenticado siguiendo el estilo del mockup */
+.franja-pasos-taller {
+    background-color: #dce9f3;
+    border-radius: 16px;
+    border: 1px solid var(--azul);
+}
+
+.tarjeta-testimonio-taller {
+    background-color: #ffffff;
+    border: 1px solid var(--azul);
+    border-radius: 16px;
+}
+
+.paso-numero-taller {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--azul);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}

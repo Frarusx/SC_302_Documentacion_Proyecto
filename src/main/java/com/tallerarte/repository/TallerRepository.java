@@ -16,6 +16,9 @@ public interface TallerRepository extends JpaRepository<Taller, Integer> {
 
     List<Taller> findByActivoTrueAndCategoriaIdCategoriaOrderByFechaHoraAsc(Integer idCategoria);
 
+    // Panel del administrador: talleres visibles en el catalogo
+    long countByActivoTrue();
+
     // Talleres de un instructor
     List<Taller> findByInstructorIdUsuarioOrderByFechaHoraAsc(Integer idUsuario);
 

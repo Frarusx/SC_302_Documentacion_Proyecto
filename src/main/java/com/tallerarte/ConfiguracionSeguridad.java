@@ -29,7 +29,7 @@ public class ConfiguracionSeguridad {
                 if (rol.getAuthority().equals("ROLE_ADMINISTRADOR")) {
                     destino = "/admin/panel";
                 } else if (rol.getAuthority().equals("ROLE_INSTRUCTOR")) {
-                    destino = "/taller/mis-talleres";
+                    destino = "/instructor/panel";
                 }
             }
             response.sendRedirect(request.getContextPath() + destino);
@@ -44,7 +44,7 @@ public class ConfiguracionSeguridad {
                 .requestMatchers("/", "/login", "/registro", "/error").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/webjars/**").permitAll()
                 .requestMatchers("/taller/catalogo", "/taller/detalle/**").permitAll()
-                .requestMatchers("/taller/**").hasRole("INSTRUCTOR")
+                .requestMatchers("/taller/**", "/instructor/**").hasRole("INSTRUCTOR")
                 .requestMatchers("/categoria/**", "/admin/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/reserva/**").hasRole("CLIENTE")
                 .anyRequest().authenticated())

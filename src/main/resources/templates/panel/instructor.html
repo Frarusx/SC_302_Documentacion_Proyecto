@@ -6,32 +6,30 @@
     <header th:replace="~{general/fragmentos :: menu}"></header>
 
     <main class="container py-5">
-        <!-- Encabezado de bienvenida -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
             <div>
                 <h1 class="fw-bold mb-1">
-                    [[#{panel.hola}]], <span sec:authentication="principal.nombreCompleto">Instructor</span>. Sigamos creando.
+                    [[#{panel.hola}]], <span sec:authentication="principal.nombreCompleto">Instructor</span>. [[#{panel.instructor.subtitulo}]]
                 </h1>
-                <p class="text-muted mb-0">Resumen de tus talleres y próximas fechas programadas</p>
+                <p class="text-muted mb-0" th:text="#{panel.instructor.resumen}">Resumen de tus talleres y próximas fechas programadas</p>
             </div>
             <div class="d-flex gap-2">
                 <a th:href="@{/taller/mis-talleres}" class="btn btn-outline-primary">
-                    <i class="fa-solid fa-palette me-1"></i> Mis talleres
+                    <i class="fa-solid fa-palette me-1"></i> [[#{menu.mis.talleres}]]
                 </a>
                 <a th:href="@{/taller/nuevo}" class="btn btn-primary">
-                    <i class="fa-solid fa-plus me-1"></i> Nuevo taller
+                    <i class="fa-solid fa-plus me-1"></i> [[#{taller.nuevo}]]
                 </a>
             </div>
         </div>
 
-        <!-- 3 Tarjetas KPI superiores -->
         <div class="row g-3 mb-5">
             <div class="col-md-4">
                 <div class="card border rounded-3 shadow-sm h-100">
                     <div class="card-body p-4">
-                        <span class="text-muted small">Talleres asignados</span>
+                        <span class="text-muted small" th:text="#{panel.instructor.asignados}">Talleres asignados</span>
                         <h2 class="fw-bold my-2" th:text="${totalTalleres}">0</h2>
-                        <small class="text-muted" th:text="|${talleresActivos} talleres activos actualmente|">0 activos</small>
+                        <small class="text-muted" th:text="#{panel.instructor.activos.detalle(${talleresActivos})}">0 activos</small>
                     </div>
                 </div>
             </div>
@@ -39,9 +37,9 @@
             <div class="col-md-4">
                 <div class="card border rounded-3 shadow-sm h-100">
                     <div class="card-body p-4">
-                        <span class="text-muted small">Reservas confirmadas</span>
+                        <span class="text-muted small" th:text="#{panel.admin.reservas.activas}">Reservas confirmadas</span>
                         <h2 class="fw-bold my-2" th:text="${reservasConfirmadas}">0</h2>
-                        <small class="text-muted">Personas inscritas en tus talleres</small>
+                        <small class="text-muted" th:text="#{panel.instructor.reservas.detalle}">Personas inscritas en tus talleres</small>
                     </div>
                 </div>
             </div>
@@ -49,26 +47,24 @@
             <div class="col-md-4">
                 <div class="card border rounded-3 shadow-sm h-100">
                     <div class="card-body p-4">
-                        <span class="text-muted small">Cupos disponibles</span>
+                        <span class="text-muted small" th:text="#{panel.instructor.cupos.libres}">Cupos disponibles</span>
                         <h2 class="fw-bold my-2" th:text="${cuposLibres}">0</h2>
-                        <small class="text-muted">Espacios abiertos por reservar</small>
+                        <small class="text-muted" th:text="#{panel.instructor.cupos.detalle}">Espacios abiertos por reservar</small>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Listado de próximos talleres (variable "proximos") -->
         <div th:if="${proximos == null or #lists.isEmpty(proximos)}" class="card border rounded-3 shadow-sm p-5 text-center">
-            <p class="text-muted mb-3">Aún no tienes próximos talleres programados.</p>
+            <p class="text-muted mb-3" th:text="#{panel.instructor.vacio}">Aún no tienes próximos talleres programados.</p>
             <div>
-                <a th:href="@{/taller/nuevo}" class="btn btn-primary">Crear mi primer taller</a>
+                <a th:href="@{/taller/nuevo}" class="btn btn-primary" th:text="#{panel.instructor.crear.primero}">Crear mi primer taller</a>
             </div>
         </div>
 
         <div class="d-flex flex-column gap-4" th:if="${proximos != null and !#lists.isEmpty(proximos)}">
             <div class="card border rounded-3 shadow-sm" th:each="taller : ${proximos}">
                 <div class="card-body p-4">
-                    <!-- Cabecera de la tarjeta del taller -->
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
                         <div class="d-flex align-items-center gap-3">
                             <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center"
@@ -78,37 +74,40 @@
                             <div>
                                 <h5 class="fw-bold mb-1" th:text="${taller.nombre}">Nombre del Taller</h5>
                                 <p class="text-muted small mb-0">
-                                    <span th:text="${taller.categoria != null ? taller.categoria.nombre : 'General'}">Categoría</span>
+                                    <span th:if="${taller.categoria != null}" th:text="${taller.categoria.nombre}">Categoría</span>
+                                    <span th:unless="${taller.categoria != null}" th:text="#{panel.instructor.general}">General</span>
                                     ·
                                     <span th:text="|₡${#numbers.formatInteger(taller.precio, 1, 'POINT')}|">₡28.000</span>
                                 </p>
                             </div>
                         </div>
 
-                        <span th:if="${taller.activo}" class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Activo</span>
-                        <span th:unless="${taller.activo}" class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">Inactivo</span>
+                        <span th:if="${taller.activo}" class="badge bg-success-subtle text-success rounded-pill px-3 py-2" th:text="#{taller.activo}">Activo</span>
+                        <span th:unless="${taller.activo}" class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2" th:text="#{taller.inactivo}">Inactivo</span>
                     </div>
 
-                    <!-- Tabla de detalles de la sesión/fecha del taller -->
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">
                             <thead class="table-light text-muted small">
                                 <tr>
-                                    <th>Fecha</th>
-                                    <th>Horario</th>
-                                    <th>Sede / Lugar</th>
-                                    <th>Cupos libres</th>
-                                    <th class="text-end">Acción</th>
+                                    <th th:text="#{panel.instructor.fecha}">Fecha</th>
+                                    <th th:text="#{panel.instructor.horario}">Horario</th>
+                                    <th th:text="#{panel.instructor.sede.lugar}">Sede / Lugar</th>
+                                    <th th:text="#{panel.instructor.cupos.cortos}">Cupos libres</th>
+                                    <th class="text-end" th:text="#{panel.instructor.accion}">Acción</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
                                     <td class="fw-medium" th:text="${#temporals.format(taller.fechaHora, 'dd MMM yyyy')}">20 oct 2026</td>
                                     <td th:text="${#temporals.format(taller.fechaHora, 'HH:mm')}">09:00</td>
-                                    <td th:text="${taller.sede != null ? taller.sede.nombre : (taller.lugar != null ? taller.lugar : 'Por definir')}">Casa Taller</td>
-                                    <td th:text="|${taller.cupos} disponibles|">10 disponibles</td>
+                                    <td th:with="lugarTexto=${taller.sede != null ? taller.sede.nombre : (taller.lugar != null ? taller.lugar : null)}">
+                                        <span th:if="${lugarTexto != null}" th:text="${lugarTexto}">Casa Taller</span>
+                                        <span th:unless="${lugarTexto != null}" th:text="#{panel.instructor.por.definir}">Por definir</span>
+                                    </td>
+                                    <td th:text="#{panel.instructor.disponibles(${taller.cupos})}">10 disponibles</td>
                                     <td class="text-end">
-                                        <a th:href="@{/taller/editar/{id}(id=${taller.idTaller})}" class="btn btn-primary btn-sm px-3">
+                                        <a th:href="@{/taller/editar/{id}(id=${taller.idTaller})}" class="btn btn-primary btn-sm px-3" th:text="#{panel.instructor.gestionar}">
                                             Gestionar taller
                                         </a>
                                     </td>

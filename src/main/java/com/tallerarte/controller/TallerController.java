@@ -2,12 +2,14 @@ package com.tallerarte.controller;
 
 import com.tallerarte.domain.Categoria;
 import com.tallerarte.domain.Sede;
+import com.tallerarte.domain.Sesion;
 import com.tallerarte.domain.Taller;
 import com.tallerarte.domain.Usuario;
 import com.tallerarte.service.CategoriaService;
 import com.tallerarte.service.MaterialTallerService;
 import com.tallerarte.service.ResenaService;
 import com.tallerarte.service.SedeService;
+import com.tallerarte.service.SesionService;
 import com.tallerarte.service.TallerService;
 import com.tallerarte.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -33,6 +35,7 @@ public class TallerController {
     private final ResenaService resenaService;
     private final SedeService sedeService;
     private final MaterialTallerService materialTallerService;
+    private final SesionService sesionService;
 
     // ---------- Catalogo publico (lo ve el Cliente) ----------
 
@@ -55,6 +58,8 @@ public class TallerController {
         model.addAttribute("resenas", resenaService.getResenasPorTaller(id));
         model.addAttribute("promedioResenas", resenaService.getPromedioTaller(id));
         model.addAttribute("materiales", materialTallerService.listarPorTaller(id));
+        model.addAttribute("sesiones", sesionService.listarProgramadasPorTaller(id));
+        model.addAttribute("todasLasSesiones", sesionService.listarPorTaller(id));
 
         return "taller/detalle";
     }
@@ -92,6 +97,7 @@ public class TallerController {
             return "redirect:/taller/mis-talleres";
         }
         model.addAttribute("taller", taller);
+        model.addAttribute("sesiones", sesionService.listarPorTaller(id));
         cargarCatalogosFormulario(model);
         return "taller/form";
     }
@@ -112,6 +118,9 @@ public class TallerController {
         taller.setSede(sede);
 
         if (result.hasErrors()) {
+            if (taller.getIdTaller() != null) {
+                model.addAttribute("sesiones", sesionService.listarPorTaller(taller.getIdTaller()));
+            }
             cargarCatalogosFormulario(model);
             return "taller/form";
         }
@@ -152,6 +161,43 @@ public class TallerController {
             ra.addFlashAttribute("error", "taller.error.conreservas");
         }
         return esAdministrador() ? "redirect:/taller/catalogo" : "redirect:/taller/mis-talleres";
+    }
+
+    // ---------- Sesiones del taller ----------
+
+    @PostMapping("/{idTaller}/sesiones/guardar")
+    public String guardarSesion(@PathVariable Integer idTaller,
+                                @ModelAttribute Sesion sesion,
+                                @RequestParam Integer idSede,
+                                RedirectAttributes ra) {
+        Taller taller = tallerService.getTaller(idTaller);
+        if (!puedeGestionarTaller(taller)) {
+            ra.addFlashAttribute("error", "taller.error.noexiste");
+            return "redirect:/taller/mis-talleres";
+        }
+        Sede sede = sedeService.obtenerPorId(idSede);
+        if (sede == null) {
+            ra.addFlashAttribute("error", "taller.error.noexiste");
+            return "redirect:/taller/editar/" + idTaller;
+        }
+        sesion.setIdSesion(null);
+        sesionService.guardar(sesion, taller, sede);
+        ra.addFlashAttribute("exito", "taller.mensaje.guardado");
+        return "redirect:/taller/editar/" + idTaller;
+    }
+
+    @PostMapping("/{idTaller}/sesiones/eliminar/{idSesion}")
+    public String eliminarSesion(@PathVariable Integer idTaller,
+                                 @PathVariable Integer idSesion,
+                                 RedirectAttributes ra) {
+        Taller taller = tallerService.getTaller(idTaller);
+        if (!puedeGestionarTaller(taller)) {
+            ra.addFlashAttribute("error", "taller.error.noexiste");
+            return "redirect:/taller/mis-talleres";
+        }
+        sesionService.eliminar(idSesion);
+        ra.addFlashAttribute("exito", "taller.mensaje.eliminado");
+        return "redirect:/taller/editar/" + idTaller;
     }
 
     // ---------- Apoyo ----------

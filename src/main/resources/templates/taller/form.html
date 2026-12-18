@@ -6,6 +6,11 @@
     <main class="container mt-4">
         <h2 class="mb-3" th:text="${taller.idTaller == null} ? #{taller.nuevo} : #{taller.editar}">Taller</h2>
 
+        <!-- Avisos de exito / error -->
+        <div class="aviso-exito" th:if="${exito}" th:text="#{${exito}}"></div>
+        <div class="aviso-error" th:if="${error}" th:text="#{${error}}"></div>
+
+        <!-- Formulario principal del taller -->
         <form class="card shadow-sm tarjeta-taller p-4" method="post" th:action="@{/taller/guardar}" th:object="${taller}">
             <input type="hidden" th:field="*{idTaller}"/>
 
@@ -33,9 +38,9 @@
                     <div class="invalid-feedback" th:errors="*{categoria}"></div>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label" for="idSede">Sede</label>
+                    <label class="form-label" for="idSede">[[#{taller.sede}]]</label>
                     <select class="form-select" id="idSede" name="idSede">
-                        <option value="">-- Sin sede asignada --</option>
+                        <option value="">[[#{taller.sede.ninguna}]]</option>
                         <option th:each="s : ${sedes}" th:value="${s.idSede}" th:text="${s.nombre}"
                                 th:selected="${taller.sede != null and taller.sede.idSede == s.idSede}">Sede</option>
                     </select>
@@ -76,6 +81,74 @@
                 <a class="btn btn-outline-secondary" th:href="@{/taller/mis-talleres}">[[#{taller.cancelar}]]</a>
             </div>
         </form>
+
+          <!-- Gestion de sesiones (solo al editar un taller existente) -->
+        <div class="card shadow-sm tarjeta-taller mt-4" th:if="${taller.idTaller != null}">
+            <div class="card-body p-4">
+                <h3 class="h5 mb-3">[[#{sesion.titulo.gestion}]]</h3>
+
+                <form th:action="@{/taller/{id}/sesiones/guardar(id=${taller.idTaller})}" method="post" class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label" for="fechaSesion">[[#{sesion.fecha}]]</label>
+                        <input type="date" id="fechaSesion" name="fechaSesion" class="form-control" required/>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="horaInicio">[[#{sesion.inicio}]]</label>
+                        <input type="time" id="horaInicio" name="horaInicio" class="form-control" required/>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="horaFin">[[#{sesion.fin}]]</label>
+                        <input type="time" id="horaFin" name="horaFin" class="form-control" required/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="idSedeSesion">[[#{sesion.sede}]]</label>
+                        <select id="idSedeSesion" name="idSede" class="form-select" required>
+                            <option th:each="s : ${sedes}" th:value="${s.idSede}" th:text="${s.nombre}">Sede</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="cuposTotales">[[#{sesion.cupos}]]</label>
+                        <input type="number" id="cuposTotales" name="cuposTotales" min="1" value="10" class="form-control" required/>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-taller btn-sm">[[#{sesion.agregar}]]</button>
+                    </div>
+                </form>
+
+                <!-- Listado de sesiones registradas -->
+                <p class="text-muted mb-0" th:if="${sesiones == null or #lists.isEmpty(sesiones)}">[[#{sesion.vacio.gestion}]]</p>
+                <div class="table-responsive" th:if="${sesiones != null and !#lists.isEmpty(sesiones)}">
+                    <table class="table tabla-taller align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>[[#{sesion.fecha}]]</th>
+                                <th>[[#{sesion.horario}]]</th>
+                                <th>[[#{sesion.sede}]]</th>
+                                <th>[[#{sesion.cupos}]]</th>
+                                <th>[[#{sesion.estado}]]</th>
+                                <th class="text-end">[[#{sesion.accion}]]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ses : ${sesiones}">
+                                <td th:text="${#temporals.format(ses.fechaSesion, #messages.msg('formato.fecha.corta'))}"></td>
+                                <td th:text="|${#temporals.format(ses.horaInicio, 'HH:mm')} - ${#temporals.format(ses.horaFin, 'HH:mm')}|"></td>
+                                <td th:text="${ses.sede != null ? ses.sede.nombre : #messages.msg('sesion.sede.pordefinir')}"></td>
+                                <td th:text="${ses.cuposTotales}"></td>
+                                <td><span class="badge bg-info text-dark" th:text="${ses.estado}">Programada</span></td>
+                                <td class="text-end">
+                                    <form class="d-inline"
+                                          th:action="@{/taller/{idTaller}/sesiones/eliminar/{idSesion}(idTaller=${taller.idTaller}, idSesion=${ses.idSesion})}"
+                                          method="post">
+                                        <button type="submit" class="btn btn-peligro-taller btn-sm">[[#{sesion.eliminar}]]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </main>
     <footer th:replace="~{general/fragmentos :: pie}"></footer>
     <th:block th:replace="~{general/fragmentos :: scripts}"></th:block>

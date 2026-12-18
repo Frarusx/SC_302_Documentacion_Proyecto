@@ -16,11 +16,11 @@
                 <h2 th:text="${taller.nombre}">Taller</h2>
                 <p class="lead" th:text="${taller.descripcion}">Descripcion</p>
                 <ul class="list-unstyled">
-                    <li><strong>[[#{taller.fecha}]]:</strong> <span th:text="${#temporals.format(taller.fechaHora, 'dd/MM/yyyy HH:mm')}"></span></li>
+                    <li><strong>[[#{taller.fecha}]]:</strong> <span th:text="${#temporals.format(taller.fechaHora, #messages.msg('formato.fecha'))}"></span></li>
                     <li><strong>[[#{taller.lugar}]]:</strong> <span th:text="${taller.lugar}"></span></li>
                     <li><strong>[[#{taller.instructor}]]:</strong> <span th:text="${taller.instructor.nombre}"></span></li>
                     <li><strong>[[#{taller.cupos}]]:</strong> <span th:text="${taller.cupos}"></span></li>
-                    <li><strong>[[#{taller.precio}]]:</strong> <span th:text="'₡' + ${#numbers.formatDecimal(taller.precio, 1, 'COMMA', 2, 'POINT')}"></span></li>
+                    <li><strong>[[#{taller.precio}]]:</strong> <span th:text="#{formato.precio(${#numbers.formatDecimal(taller.precio, 1, 'DEFAULT', 2, 'DEFAULT')})}"></span></li>
                 </ul>
 
                 <!-- Modulo de reservas -->
@@ -51,28 +51,59 @@
                 <div class="border-top pt-3 mt-3" th:each="rev : ${resenas}">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <strong th:text="|${rev.calificacion} ★|">5 ★</strong>
-                        <small class="text-muted" th:text="${#temporals.format(rev.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></small>
+                        <small class="text-muted" th:text="${#temporals.format(rev.fechaCreacion, #messages.msg('formato.fecha'))}"></small>
                     </div>
                     <p class="mb-0" th:if="${rev.comentario != null and !#strings.isEmpty(rev.comentario)}"
                        th:text="${rev.comentario}"></p>
                 </div>
             </div>
         </div>
+
         <!-- Materiales del taller -->
         <div class="card shadow-sm tarjeta-taller mt-4" th:if="${materiales != null}">
             <div class="card-body p-4">
-                <h3 class="h5 mb-3">Materiales del taller</h3>
-                <p class="text-muted mb-0" th:if="${#lists.isEmpty(materiales)}">No hay materiales registrados para este taller.</p>
+                <h3 class="h5 mb-3">[[#{material.titulo}]]</h3>
+                <p class="text-muted mb-0" th:if="${#lists.isEmpty(materiales)}">[[#{material.vacio}]]</p>
                 <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(materiales)}">
                     <li class="list-group-item d-flex justify-content-between align-items-center px-0" th:each="mat : ${materiales}">
                         <div>
                             <strong th:text="${mat.nombre}">Material</strong>
                             <small class="text-muted ms-2" th:text="${mat.cantidad}">Cantidad</small>
                         </div>
-                        <span class="badge bg-success" th:if="${mat.incluido}">Incluido</span>
-                        <span class="badge bg-warning text-dark" th:unless="${mat.incluido}">Por cuenta del alumno</span>
+                        <span class="badge bg-success" th:if="${mat.incluido}">[[#{material.incluido}]]</span>
+                        <span class="badge bg-warning text-dark" th:unless="${mat.incluido}">[[#{material.cuentaAlumno}]]</span>
                     </li>
                 </ul>
+            </div>
+        </div>
+
+        <!-- Sesiones programadas -->
+        <div class="card shadow-sm tarjeta-taller mt-4" th:if="${sesiones != null}">
+            <div class="card-body p-4">
+                <h3 class="h5 mb-3">[[#{sesion.titulo.programadas}]]</h3>
+                <p class="text-muted mb-0" th:if="${#lists.isEmpty(sesiones)}">[[#{sesion.vacio}]]</p>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(sesiones)}">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>[[#{sesion.fecha}]]</th>
+                                <th>[[#{sesion.horario}]]</th>
+                                <th>[[#{sesion.sede}]]</th>
+                                <th>[[#{sesion.cupos}]]</th>
+                                <th>[[#{sesion.estado}]]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ses : ${sesiones}">
+                                <td th:text="${#temporals.format(ses.fechaSesion, #messages.msg('formato.fecha.corta'))}"></td>
+                                <td th:text="|${#temporals.format(ses.horaInicio, 'HH:mm')} - ${#temporals.format(ses.horaFin, 'HH:mm')}|"></td>
+                                <td th:text="${ses.sede != null ? ses.sede.nombre : #messages.msg('sesion.sede.pordefinir')}"></td>
+                                <td th:text="${ses.cuposTotales}"></td>
+                                <td><span class="badge bg-info text-dark" th:text="${ses.estado}">Programada</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </main>

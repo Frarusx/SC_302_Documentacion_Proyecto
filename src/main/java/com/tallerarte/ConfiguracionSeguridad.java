@@ -20,7 +20,7 @@ public class ConfiguracionSeguridad {
         return new BCryptPasswordEncoder();
     }
 
-       // Despues de iniciar sesion, cada rol va a su pagina
+    // Despues de iniciar sesion, cada rol va a su pagina
     @Bean
     public AuthenticationSuccessHandler redireccionPorRol() {
         return (request, response, autenticacion) -> {
@@ -44,7 +44,8 @@ public class ConfiguracionSeguridad {
                 .requestMatchers("/", "/login", "/registro", "/error").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/webjars/**").permitAll()
                 .requestMatchers("/taller/catalogo", "/taller/detalle/**").permitAll()
-                .requestMatchers("/taller/**", "/instructor/**").hasRole("INSTRUCTOR")
+                .requestMatchers("/taller/**").hasAnyRole("INSTRUCTOR", "ADMINISTRADOR")
+                .requestMatchers("/instructor/**").hasRole("INSTRUCTOR")
                 .requestMatchers("/categoria/**", "/admin/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/reserva/**").hasRole("CLIENTE")
                 .anyRequest().authenticated())

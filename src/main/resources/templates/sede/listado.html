@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{general/fragmentos :: cabecera(#{app.nombre})}"></head>
+<body>
+    <header th:replace="~{general/fragmentos :: menu}"></header>
+    <main class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Sedes</h2>
+            <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/sedes}">Nueva sede</a>
+        </div>
+
+        <div class="aviso-exito" th:if="${exito}" th:text="${exito}"></div>
+        <div class="aviso-error" th:if="${error}" th:text="${error}"></div>
+
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div class="card shadow-sm tarjeta-taller">
+                    <div class="card-body p-4">
+                        <h3 class="h5 mb-3" th:text="${sede.idSede != null} ? 'Editar sede' : 'Registrar sede'">Registrar sede</h3>
+                        <form th:action="@{/admin/sedes/guardar}" th:object="${sede}" method="post">
+                            <input type="hidden" th:field="*{idSede}"/>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nombre</label>
+                                <input type="text" class="form-control campo-taller" th:field="*{nombre}" maxlength="80" required/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Dirección</label>
+                                <input type="text" class="form-control campo-taller" th:field="*{direccion}" maxlength="200" required/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Teléfono</label>
+                                <input type="text" class="form-control campo-taller" th:field="*{telefono}" maxlength="20"/>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" th:field="*{activa}" id="sedeActiva"/>
+                                <label class="form-check-label" for="sedeActiva">Activa</label>
+                            </div>
+
+                            <button type="submit" class="btn btn-taller">Guardar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card shadow-sm tarjeta-taller">
+                    <div class="card-body p-4">
+                        <h3 class="h5 mb-3">Listado de sedes</h3>
+                        <p class="text-muted mb-0" th:if="${#lists.isEmpty(sedes)}">No hay sedes registradas.</p>
+                        <div class="table-responsive" th:unless="${#lists.isEmpty(sedes)}">
+                            <table class="table tabla-taller align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Dirección</th>
+                                        <th>Teléfono</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="s : ${sedes}">
+                                        <td th:text="${s.nombre}"></td>
+                                        <td th:text="${s.direccion}"></td>
+                                        <td th:text="${s.telefono}"></td>
+                                        <td>
+                                            <span class="badge bg-success" th:if="${s.activa}">Activa</span>
+                                            <span class="badge bg-secondary" th:unless="${s.activa}">Inactiva</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a class="btn btn-contorno btn-sm me-1" th:href="@{/admin/sedes/editar/{id}(id=${s.idSede})}">Editar</a>
+                                            <form class="d-inline" th:action="@{/admin/sedes/eliminar/{id}(id=${s.idSede})}" method="post">
+                                                <button type="submit" class="btn btn-peligro-taller btn-sm">Eliminar</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{general/fragmentos :: pie}"></footer>
+    <th:block th:replace="~{general/fragmentos :: scripts}"></th:block>
+</body>
+</html>

@@ -58,6 +58,23 @@
                 </div>
             </div>
         </div>
+        <!-- Materiales del taller -->
+        <div class="card shadow-sm tarjeta-taller mt-4" th:if="${materiales != null}">
+            <div class="card-body p-4">
+                <h3 class="h5 mb-3">Materiales del taller</h3>
+                <p class="text-muted mb-0" th:if="${#lists.isEmpty(materiales)}">No hay materiales registrados para este taller.</p>
+                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(materiales)}">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0" th:each="mat : ${materiales}">
+                        <div>
+                            <strong th:text="${mat.nombre}">Material</strong>
+                            <small class="text-muted ms-2" th:text="${mat.cantidad}">Cantidad</small>
+                        </div>
+                        <span class="badge bg-success" th:if="${mat.incluido}">Incluido</span>
+                        <span class="badge bg-warning text-dark" th:unless="${mat.incluido}">Por cuenta del alumno</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
     </main>
     <footer th:replace="~{general/fragmentos :: pie}"></footer>
     <th:block th:replace="~{general/fragmentos :: scripts}"></th:block>

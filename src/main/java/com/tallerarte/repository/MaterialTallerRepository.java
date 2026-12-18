@@ -8,5 +8,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface MaterialTallerRepository extends JpaRepository<MaterialTaller, Integer> {
 
-    public List<MaterialTaller> findByTallerIdTallerOrderByIdMaterialAsc(Integer idTaller);
+    List<MaterialTaller> findByTallerIdTallerOrderByNombreAsc(Integer idTaller);
 }

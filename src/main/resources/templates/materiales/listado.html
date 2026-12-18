@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: cabecera(#{app.nombre})}"></head>
+<body>
+    <header th:replace="~{general/fragmentos :: menu}"></header>
+    <main class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="mb-0">Materiales del taller</h2>
+                <small class="text-muted" th:text="${taller.nombre}">Nombre del taller</small>
+            </div>
+            <a class="btn btn-outline-secondary" th:href="@{/taller/mis-talleres}">Volver</a>
+        </div>
+
+        <div class="alert alert-success" th:if="${exitoMsg}" th:text="${exitoMsg}"></div>
+        <div class="alert alert-danger" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+
+        <form class="card shadow-sm tarjeta-taller p-4 mb-4" method="post"
+              th:action="@{/taller/{id}/materiales/guardar(id=${taller.idTaller})}"
+              th:object="${material}">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label" for="nombre">Material</label>
+                    <input class="form-control" id="nombre" th:field="*{nombre}" placeholder="Ej. Arcilla blanca" required/>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="cantidad">Cantidad</label>
+                    <input class="form-control" id="cantidad" th:field="*{cantidad}" placeholder="Ej. 500 g" required/>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="incluido" th:field="*{incluido}"/>
+                        <label class="form-check-label" for="incluido">Incluido</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-taller w-100" type="submit">Agregar</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="card shadow-sm tarjeta-taller">
+            <div class="card-body">
+                <p class="text-muted mb-0" th:if="${#lists.isEmpty(materiales)}">No hay materiales registrados para este taller.</p>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(materiales)}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Material</th>
+                                <th>Cantidad</th>
+                                <th>Estado</th>
+                                <th class="text-end">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${materiales}">
+                                <td th:text="${m.nombre}"></td>
+                                <td th:text="${m.cantidad}"></td>
+                                <td>
+                                    <span class="badge bg-success" th:if="${m.incluido}">Incluido</span>
+                                    <span class="badge bg-warning text-dark" th:unless="${m.incluido}">Por cuenta del alumno</span>
+                                </td>
+                                <td class="text-end">
+                                    <form class="d-inline" method="post"
+                                          th:action="@{/taller/{id}/materiales/eliminar/{idMat}(id=${taller.idTaller},idMat=${m.idMaterial})}"
+                                          onsubmit="return confirm('¿Eliminar este material?');">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{general/fragmentos :: pie}"></footer>
+    <th:block th:replace="~{general/fragmentos :: scripts}"></th:block>
+</body>
+</html>

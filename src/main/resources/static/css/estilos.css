@@ -272,3 +272,19 @@ main {
     justify-content: center;
     flex-shrink: 0;
 }
+.barra-admin {
+    background-color: #1f242d;
+    border-bottom: 3px solid #d97706;
+}
+
+.barra-admin .nav-link,
+.barra-admin .navbar-brand,
+.barra-admin .idioma-taller,
+.barra-admin .idioma-taller a {
+    color: #f3f4f6;
+}
+
+.barra-instructor {
+    background-color: #ffffff;
+    border-bottom: 3px solid #2563eb;
+}

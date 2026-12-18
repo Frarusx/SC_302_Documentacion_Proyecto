@@ -1,22 +1,26 @@
 package com.tallerarte.controller;
 
 import com.tallerarte.domain.Categoria;
+import com.tallerarte.domain.Sede;
 import com.tallerarte.domain.Taller;
 import com.tallerarte.domain.Usuario;
 import com.tallerarte.service.CategoriaService;
+import com.tallerarte.service.MaterialTallerService;
 import com.tallerarte.service.ResenaService;
+import com.tallerarte.service.SedeService;
 import com.tallerarte.service.TallerService;
 import com.tallerarte.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 @Controller
 @RequestMapping("/taller")
@@ -27,6 +31,8 @@ public class TallerController {
     private final CategoriaService categoriaService;
     private final UsuarioService usuarioService;
     private final ResenaService resenaService;
+    private final SedeService sedeService;
+    private final MaterialTallerService materialTallerService;
 
     // ---------- Catalogo publico (lo ve el Cliente) ----------
 
@@ -48,20 +54,25 @@ public class TallerController {
         model.addAttribute("taller", taller);
         model.addAttribute("resenas", resenaService.getResenasPorTaller(id));
         model.addAttribute("promedioResenas", resenaService.getPromedioTaller(id));
+        model.addAttribute("materiales", materialTallerService.listarPorTaller(id));
 
         return "taller/detalle";
     }
 
-    // ---------- Gestion del Instructor ----------
+    // ---------- Gestion del Instructor / Administrador ----------
 
     @GetMapping("/mis-talleres")
     public String misTalleres(Model model, RedirectAttributes ra) {
-        Usuario instructor = instructorActual();
-        if (instructor == null) {
+        Usuario usuario = usuarioActual();
+        if (usuario == null) {
             ra.addFlashAttribute("error", "taller.error.sininstructor");
             return "redirect:/";
         }
-        model.addAttribute("talleres", tallerService.getTalleresDeInstructor(instructor.getIdUsuario()));
+        if (esAdministrador()) {
+            model.addAttribute("talleres", tallerService.getCatalogo(null));
+        } else {
+            model.addAttribute("talleres", tallerService.getTalleresDeInstructor(usuario.getIdUsuario()));
+        }
         return "taller/mis-talleres";
     }
 
@@ -69,25 +80,26 @@ public class TallerController {
     public String nuevo(Model model) {
         Taller taller = new Taller();
         model.addAttribute("taller", taller);
-        model.addAttribute("categorias", categoriaService.getCategorias());
+        cargarCatalogosFormulario(model);
         return "taller/form";
     }
 
     @GetMapping("/editar/{id}")
     public String editar(@PathVariable Integer id, Model model, RedirectAttributes ra) {
         Taller taller = tallerService.getTaller(id);
-        if (!esDelInstructor(taller)) {
+        if (!puedeGestionarTaller(taller)) {
             ra.addFlashAttribute("error", "taller.error.noexiste");
             return "redirect:/taller/mis-talleres";
         }
         model.addAttribute("taller", taller);
-        model.addAttribute("categorias", categoriaService.getCategorias());
+        cargarCatalogosFormulario(model);
         return "taller/form";
     }
 
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("taller") Taller taller, BindingResult result,
                           @RequestParam(required = false) Integer idCategoria,
+                          @RequestParam(required = false) Integer idSede,
                           Model model, RedirectAttributes ra) {
 
         Categoria categoria = (idCategoria == null) ? null : categoriaService.getCategoria(idCategoria);
@@ -96,36 +108,40 @@ public class TallerController {
         }
         taller.setCategoria(categoria);
 
+        Sede sede = (idSede == null) ? null : sedeService.obtenerPorId(idSede);
+        taller.setSede(sede);
+
         if (result.hasErrors()) {
-            model.addAttribute("categorias", categoriaService.getCategorias());
+            cargarCatalogosFormulario(model);
             return "taller/form";
+        }
+
+        Usuario actual = usuarioActual();
+        if (actual == null) {
+            ra.addFlashAttribute("error", "taller.error.sininstructor");
+            return "redirect:/";
         }
 
         if (taller.getIdTaller() != null) {
             Taller existente = tallerService.getTaller(taller.getIdTaller());
-            if (!esDelInstructor(existente)) {
+            if (!puedeGestionarTaller(existente)) {
                 ra.addFlashAttribute("error", "taller.error.noexiste");
                 return "redirect:/taller/mis-talleres";
             }
-            taller.setInstructor(existente.getInstructor());
+            taller.setInstructor(existente.getInstructor() != null ? existente.getInstructor() : actual);
         } else {
-            Usuario instructor = instructorActual();
-            if (instructor == null) {
-                ra.addFlashAttribute("error", "taller.error.sininstructor");
-                return "redirect:/";
-            }
-            taller.setInstructor(instructor);
+            taller.setInstructor(actual);
         }
 
         tallerService.save(taller);
         ra.addFlashAttribute("exito", "taller.mensaje.guardado");
-        return "redirect:/taller/mis-talleres";
+        return esAdministrador() ? "redirect:/taller/catalogo" : "redirect:/taller/mis-talleres";
     }
 
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Integer id, RedirectAttributes ra) {
         Taller taller = tallerService.getTaller(id);
-        if (!esDelInstructor(taller)) {
+        if (!puedeGestionarTaller(taller)) {
             ra.addFlashAttribute("error", "taller.error.noexiste");
             return "redirect:/taller/mis-talleres";
         }
@@ -135,12 +151,17 @@ public class TallerController {
         } catch (DataIntegrityViolationException e) {
             ra.addFlashAttribute("error", "taller.error.conreservas");
         }
-        return "redirect:/taller/mis-talleres";
+        return esAdministrador() ? "redirect:/taller/catalogo" : "redirect:/taller/mis-talleres";
     }
 
     // ---------- Apoyo ----------
 
-    private Usuario instructorActual() {
+    private void cargarCatalogosFormulario(Model model) {
+        model.addAttribute("categorias", categoriaService.getCategorias());
+        model.addAttribute("sedes", sedeService.listarActivas());
+    }
+
+    private Usuario usuarioActual() {
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
         if (autenticacion == null || !autenticacion.isAuthenticated()) {
             return null;
@@ -148,9 +169,29 @@ public class TallerController {
         return usuarioService.getUsuarioPorCorreo(autenticacion.getName());
     }
 
-    private boolean esDelInstructor(Taller taller) {
-        Usuario instructor = instructorActual();
-        return taller != null && instructor != null
-                && taller.getInstructor().getIdUsuario().equals(instructor.getIdUsuario());
+    private boolean esAdministrador() {
+        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacion == null) {
+            return false;
+        }
+        for (GrantedAuthority auth : autenticacion.getAuthorities()) {
+            if ("ROLE_ADMINISTRADOR".equals(auth.getAuthority()) || "ADMINISTRADOR".equals(auth.getAuthority())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean puedeGestionarTaller(Taller taller) {
+        if (taller == null) {
+            return false;
+        }
+        if (esAdministrador()) {
+            return true;
+        }
+        Usuario usuario = usuarioActual();
+        return usuario != null
+                && taller.getInstructor() != null
+                && taller.getInstructor().getIdUsuario().equals(usuario.getIdUsuario());
     }
 }

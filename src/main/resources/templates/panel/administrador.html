@@ -32,6 +32,11 @@
                                 <i class="fa-regular fa-calendar me-2"></i> Reservas
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-secondary" th:href="@{/admin/sedes}">
+                                <i class="fa-solid fa-location-dot me-2"></i> Sedes
+                            </a>
+                        </li>
                     </ul>
                 </div>
 
@@ -164,6 +169,9 @@
                                         <a th:href="@{/taller/catalogo}" class="btn btn-outline-secondary">
                                             <i class="fa-solid fa-palette me-1"></i> Ver catálogo de talleres
                                         </a>
+                                        <a th:href="@{/admin/sedes}" class="btn btn-outline-secondary">
+                                            <i class="fa-solid fa-location-dot me-1"></i> Gestionar sedes
+                                        </a>
                                     </div>
                                 </div>
                                 <small class="text-muted mt-3">Todo listo para gestionar TallerArte.</small>
@@ -209,6 +217,12 @@
                                     <td class="text-muted">Reservas dadas de baja por usuarios o administración</td>
                                     <td class="fw-bold" th:text="${reservasCanceladas}">0</td>
                                     <td><span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">Cancelada</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-3 fw-semibold">Sedes registradas</td>
+                                    <td class="text-muted">Espacios físicos disponibles para talleres</td>
+                                    <td class="fw-bold" th:text="${totalSedes ?: 0}">0</td>
+                                    <td><span class="badge bg-info-subtle text-info rounded-pill px-3 py-2">Sedes</span></td>
                                 </tr>
                             </tbody>
                         </table>

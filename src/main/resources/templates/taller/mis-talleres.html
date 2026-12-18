@@ -39,6 +39,11 @@
                         </td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-primary" th:href="@{/taller/editar/{id}(id=${t.idTaller})}"><i class="fa-solid fa-pen"></i></a>
+                            <a class="btn btn-sm btn-outline-secondary"
+                               th:href="@{/taller/{id}/materiales(id=${t.idTaller})}"
+                               title="Materiales">
+                                <i class="fa-solid fa-boxes-stacked"></i>
+                            </a>
                             <form class="d-inline" method="post" th:action="@{/taller/eliminar/{id}(id=${t.idTaller})}"
                                   th:data-confirm="#{taller.confirmar.eliminar}"
                                   onsubmit="return confirm(this.dataset.confirm)">

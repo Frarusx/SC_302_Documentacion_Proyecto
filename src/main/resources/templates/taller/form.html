@@ -33,10 +33,19 @@
                     <div class="invalid-feedback" th:errors="*{categoria}"></div>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label" for="lugar">[[#{taller.lugar}]]</label>
-                    <input class="form-control" id="lugar" th:field="*{lugar}" th:errorclass="is-invalid"/>
-                    <div class="invalid-feedback" th:errors="*{lugar}"></div>
+                    <label class="form-label" for="idSede">Sede</label>
+                    <select class="form-select" id="idSede" name="idSede">
+                        <option value="">-- Sin sede asignada --</option>
+                        <option th:each="s : ${sedes}" th:value="${s.idSede}" th:text="${s.nombre}"
+                                th:selected="${taller.sede != null and taller.sede.idSede == s.idSede}">Sede</option>
+                    </select>
                 </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="lugar">[[#{taller.lugar}]]</label>
+                <input class="form-control" id="lugar" th:field="*{lugar}" th:errorclass="is-invalid"/>
+                <div class="invalid-feedback" th:errors="*{lugar}"></div>
             </div>
 
             <div class="row">
